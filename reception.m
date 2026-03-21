@@ -7,11 +7,9 @@ release(gmskDemodulator);
 recSamples = sGMSK(3.5*ovrsmp:end); %3.5 discards first two samples as dummies, fractionally spaced
 %rng(nSeed);
 recSamples = awgn(recSamples, SNR); %Add same noise as modulated signal
-%recSamples = sgolayfilt(recSamples, 3, 11);
+
 recSamples = recSamples(1:(ovrsmp/fracSpace):end);
 recSamples = recSamples(1:end-1); %Discard dummy samples from end
-%recSamplesNoiseless = sGMSK(3.5*ovrsmp:(ovrsmp/fracSpace):end);
-%recSamplesNoiseless = recSamplesNoiseless(1:(end-1));
 %Temporary pass of samples through test channel 
 %freqH = fft(ifft(timeH));
 freqH = (1/size(timeH, 1)) * fourierMatrixDataUW * timeH * fourierMatrixDataUW'; 
@@ -19,14 +17,11 @@ freqH = (1/size(timeH, 1)) * fourierMatrixDataUW * timeH * fourierMatrixDataUW';
 %freqH = diag(freqH) .*eye(size(freqH, 1)) ; %Discard small nondiagonal entries
 if testChannel == 1
     recSamples = timeH * transpose(recSamples);
-    %recSamplesNoiselessChannel = timeH * transpose(recSamplesNoiseless);
 end
 
 %Separate UW from data and construct frequency domain representations
 recUWSamples = recSamples(1:(length(uniqueWord)+1)*fracSpace-1);
 recDataSamples = recSamples(((length(uniqueWord)*2+1)):(end));
-%recDataSamplesNoiseless = recSamplesNoiselessChannel(((length(uniqueWord)*2+1)):(end-1));
-%recDataSamplesNoiselessNochan = recSamplesNoiseless(((length(uniqueWord)*2+1)):(end-1));
 recSamplesFreq = fft(recSamples);
 recUWSamplesFreq = fft(recUWSamples);
 recDataSamplesFreq = fft(recDataSamples);
@@ -41,11 +36,6 @@ if plotRecPhase == 1
     plot(unwrap(angle(recDataSamples)), 'Linewidth', lineWidth)
     grid on
 end
-%Noise estimation
-
-%For testing, compute preudoinverse of received uw samples
-%rTest = transpose(recUWSamples);
-%invUW = inv(rTest' * rTest) * rTest';
 
 %Channel estimation
 hTapsEst = zeros(1, size(chanLS, 1));
@@ -55,7 +45,6 @@ for hEstIter = 1:size(chanLS, 1)
     else
         %hTapsEst(hEstIter) = chanLS(hEstIter, ((hEstIter-1)*pathDelay+1):end) * recUWSamples(((hEstIter-1)*pathDelay+1):end); % Tämä toimii delay 2 ei 3 taps, kulma ok pitempi delay
         hTapsEst(hEstIter) = chanLS(hEstIter, 1:length(recUWSamples)) * recUWSamples;
-        
         %hTapsEst(hEstIter) = chanLS(hEstIter, (pathDelay*(hEstIter-1)+1):end)*recUWSamples(((pathDelay)*(hEstIter-1)+1:end)); %Tämä toimii delay 2 ei 3 taps
         
         
@@ -69,7 +58,6 @@ if delayChannel == 0
         hEst(i:(i+channelTaps-1), i) = hTapsEst;
     end
     hEst((end - channelTaps + 2):end, :) = [];
-    %hEst = transpose(hEst);
 end
 
 if delayChannel == 1
@@ -81,11 +69,7 @@ if delayChannel == 1
         hEst((end-channelTaps*pathDelay+2):end, :) = []; 
 end
 
-
-%hEstOneTap = eye(size(hEst, 1)) .* diag(hEst);
 HEst = (1/size(hEst, 1)) * fourierMatrixDataUW * hEst * fourierMatrixDataUW';
-
-%HEst = fft(ifft(hEst));
 
 %MMSE equalizer
 
@@ -119,28 +103,18 @@ if exactChan == 1
     end
 end
 
-
-%Equalized frequency domain signal
-%SEqual = zeros(1,size(JTest, 1));
-
-%for eqIter = 1:size(JTest, 1)
-   % SEqual(eqIter) = JTest(eqIter, eqIter) * recSamplesFreq(eqIter); %* recDataSamplesFreq
-%end
 SEqual = JTest .* recSamplesFreq; 
-%SEqual = transpose(SEqual);
+
 if exactChan == 1
-    %SEqualExactChan = zeros(1,size(JTest, 1));
     SEqualExactChan = JExactChan .* recSamplesFreq;
-   % for eqIter = 1:size(JTest, 1)
-      %  SEqualExactChan(eqIter) = JExactChan(eqIter, eqIter) * recSamplesFreq(eqIter);
-    %end
 end
  
 %Time domain equalized signal and signal poewr normalization
 sEqual = ifft(SEqual);
+
 %Remove UW
 sEqual = sEqual(((length(uniqueWord)*2+1)):(end));
-%sEqual = sEqual / (sum(abs(sEqual))/length(sEqual));
+
 if exactChan == 1
     %SEqualExactChan = transpose( SEqualExactChan);
     sEqualExactChan = ifft(SEqualExactChan);
@@ -150,13 +124,6 @@ end
 %Compare noiseless signal to equalized signal
 
 if plotRec == 1
-   % figure    
-    %plot(abs(SEqual), 'Linewidth', lineWidth)
-    %hold on 
-    %plot(abs(fft(recDataSamplesNoiseless)), 'Linewidth', lineWidth)
-    %grid on
-    %title('Frequency domain equalized and noiseless signals')
-    %legend('Equalized', 'Noiseless')
 
     figure    
     plot(unwrap(angle(sEqual)), 'Linewidth', lineWidth)
@@ -232,9 +199,6 @@ end
 %use pseudosymbols determined in Laurent.m as test symbols, also the
 %received data will not have the UW present
 
-%aTil0Rec = a_til0;
-%aTil1Rec = a_til1;
-%{
 for i = 1:nOfBlocks
     for k = 1:length(aTil0Rec)
         if  k<=1
@@ -252,9 +216,7 @@ end
 %}
 %Decoding of LDPC
 if enableCoding == 1
-    %receivedDataEq1 = receivedDataEq;
     receivedDataEq = nrLDPCDecode(receivedDataEq, 1, 10);
-    %receivedDataEq = round(receivedDataEq);
     if uneqBER == 1
         unequalizedData = ldpcDecode(unequalizedData, decoderCfg, decodeIter, DecisionType='soft');
     end
@@ -266,7 +228,7 @@ if enableCoding == 1
 end
 %Error rate calculation, replace uwAndData with received data from
 %demapping
-%binaryData(1:UWLength) = [];
+
 if BERAWGN == 1
     nOfErrorsProper = sum(abs(properRecData(3:end) - binaryData(2:(end-1))));
     bitErrorRateProper = nOfErrorsProper / dataLength;
@@ -296,12 +258,8 @@ end
 if plotNoisySpectra == 1
     figure
     spectrumGMSK = 10*log10(abs(fftshift(fft(noisySignal(4*ovrsmp:end))))/length(noisySignal(4*ovrsmp:end)));
-    %spectrumMod= 10*log10(abs(fftshift(fft(noisyModulatedSignal)))/length(noisyModulatedSignal));
-   % plot(spectrumGMSK)
     hold on
-    %plot(spectrumMod)
     grid on
-    %xlim([0,length(modulatedSignal)])
     figure
     meanfreq(noisySignal);
     figure

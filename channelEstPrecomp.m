@@ -9,7 +9,7 @@ Laurent;
 %Sample the signal and extract the unique word
 recSamplesNoiseless = sGMSK(3.5*ovrsmp:(ovrsmp/fracSpace):end);
 recUWSamples = transpose(recSamplesNoiseless(1:(length(uniqueWord)+1)*fracSpace-1));
-%recUWSamples = recUWSamples(1:(end));
+
 
 %Construct matrix s
 sMat = zeros((length(recUWSamples)+channelTaps*pathDelay-1), channelTaps);
@@ -31,12 +31,5 @@ else
 end
 
 %Construct least squares matrix
-%sMat((end-channelTaps+2):end, :) = [];
 chanLS = (sMat' * sMat) \ sMat';
-%chanLS(:, (end-channelTaps+2):end) = [];
-%chanLS = upsample(chanLS, pathDelay); %Did not work
-%For delay channel
-%if delayChannel == 1
-    %chanLS = transpose(upsample(transpose(chanLS), pathDelay));
-%end
-a = 0;
+

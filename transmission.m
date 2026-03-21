@@ -17,7 +17,6 @@ end
 %Modulate all blocks
 binaryData = vertcat(transpose(binUW), binaryData);
 for i = 1:nOfBlocks
-    %reset(gmskModulator);
    modulatedSignal(i, :) = gmskModulator(binaryData);
 end
 

@@ -32,4 +32,4 @@ autocorrMatrixb = autocorrMatrix(:, (corrIndex:end));
 %Average autocorrelations by summing and dividing by iterRss
 autocorrMatrix = sum(autocorrMatrixb);
 avgAutocorrVec=   autocorrMatrix / iterRss;
-%avgAutocorrVec(end) = [];
+

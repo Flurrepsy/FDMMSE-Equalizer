@@ -48,36 +48,24 @@ gGaussian = (1 / 2*Tb) * (qfunc(2*pi*B*Tb/sqrt(log(2))*(smpTime/Tb -T/2))-qfunc(
 gGaussian = gGaussian / sum(gGaussian) * pi / 2;
 
 %Integration of g
-%qGaussian = ones(1, length(gGaussian));
 for i = 1:size(gGaussian, 2)
     qGaussian(i) = sum(gGaussian(1:i));
 end
 
 %Generalized phase pulse function
-%psi = ones(1, length(qGaussian));
 
 for i = 1:length(qGaussian) 
     psi(i) = qGaussian(i);  
 end
 
-%psi = qGaussian;
-
 for i = (length(qGaussian)+1):(2*length(qGaussian)-1)
     psi(i) =h*pi - qGaussian(i-(length(qGaussian)-1));
 end
-%psi(end:end+5 * length(qGaussian)) = 1;
-%Sn
-%S0 = ones(1, length(psi));
+
 for i = 1:length(psi)
     S0(i) = sin(psi(i))/sin(pi*h);       
 end
-%S0 = sin(psi)/sin(pi*h);
 
-%S1 = S0(2:2:end);
-%S2 = S0(3:3:end);
-%S3 = S0(4:4:end);
-%S4 = S0(5:5:end);
-%S5 = S0(6:6:end);
 
 %Construct pulses Cn With Sn
 
@@ -86,7 +74,7 @@ for i = 1:L-1;
     C0 = C0 .* S0((1 + i*ovrsmp):end-(ovrsmp*(L - 1 - i)));
 end
 
-%C1 = S0*S2*S3*S5
+
 C1 = S0(1:end-(ovrsmp*(L+1)));
 C1 = C1 .* S0((1 + 2*ovrsmp):end-(ovrsmp*(L+1 - 1 - 1)));
 C1 = C1 .* S0((1 + 3*ovrsmp):end-(ovrsmp*(L+1 - 1 - 2)));
@@ -103,12 +91,7 @@ for k = 1:nOfBlocks
     aq0Up(k, :) = upsample(aq0, ovrsmp);
     aq1Up(k, :) = upsample(aq1, ovrsmp);
 end
-%Filter pseudosymbols through Gaussian pulses and construct GMSK signal
 
-%I0 = filter(C0, 1, ai0Up);
-%Q0 = filter(C0, 1, aq0Up);
-%I1 = filter(C1, 1, ai1Up);
-%Q1 = filter(C1, 1, aq1Up);
 
 %%GMSK signal using a tilde
 %Upsample a tilde to match Gaussian filter
@@ -128,8 +111,7 @@ if plotSpectra == 1
     spectrumGMSK = 10*log10(abs(fftshift(fft(sGMSK(4*ovrsmp:end))))/length(sGMSK(4*ovrsmp:end)));
     spectrumMod= 10*log10(abs(fftshift(fft(modulatedSignal)))/length(modulatedSignal));
     xlim([0,length(modulatedSignal)])
-    %ylim([-35, -5])
-    %plot(unwrap(angle((sqrt(2 * Eb / Tb)*modulatedSignal))))
+
     hold on
     plot(phaseGMSK, 'LineWidth', lineWidth)
     set(gca, 'XTick', 0:ovrsmp:length(sGMSK))
@@ -156,7 +138,6 @@ if plotSpectra == 1
     figure   
     plot(spectrumGMSK)
     hold on
-    %plot(spectrumMod)
     grid on
 
 end

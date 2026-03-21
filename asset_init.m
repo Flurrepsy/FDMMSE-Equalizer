@@ -31,7 +31,7 @@ for i = 1:corrIndex
 end
 
 %Fourier transform of received data to construct diagonal Rss
-%Rss = fourierMatrixDataUW*rss*fourierMatrixDataUW';
+
 Rss = ifft(fft(rss));
 RssVec = ones(1, size(Rss, 1));
 for iterRss = 1: size(Rss, 1)
@@ -42,5 +42,4 @@ Rss = diag(RssVec);
 %Calculate theoretical BER
 ebnoLin = (10.^(SNRValues/10));
 theoBERGMSK = 0.5 * erfc(sqrt(0.68 * ebnoLin));
-%theoBERGMSK = 0.5 * exp(-0.68 * ebnoLin);
-a = 1;
+

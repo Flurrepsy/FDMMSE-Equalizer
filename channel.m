@@ -44,15 +44,13 @@ if testChannel == 1
        if delayChannel == 0
              for tapsIter = 1:channelTaps
                 channelCoeffs(tapsIter) = 1/(tapsIter) * exp(1j*2*pi*rand);
-             end    
-            % channelCoeffs = [exp(-1j*2*pi*1/3) ; 0.5*exp(1j*2*pi*1/3)];
+             end
         timeH = zeros((length(uwAndData)-4)*fracSpace+1);        
         for i = 1:(length(uwAndData)-4)*fracSpace+1            
             timeH(i:i+channelTaps-1, i) = channelCoeffs;           
         end     
        end
     end
-    
     
     %Singletap channel
     if multitapTestChannel == 0

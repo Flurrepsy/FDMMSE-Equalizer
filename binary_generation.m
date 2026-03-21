@@ -40,7 +40,7 @@ uwAndData = horzcat(uwMatrix, dataSequence); %Append data after unique word
 dummySymbols = repmat([1, -1], nOfBlocks, 1);
 uwAndData = horzcat(dummySymbols, uwAndData);
 uwAndData = horzcat(uwAndData, dummySymbols);
-%uwAndData = ones(1, 20); %Test sequence
+
 
 
 

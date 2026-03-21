@@ -110,8 +110,7 @@ for snrIter = 1:length(SNRValues)
         cIter = 0; %Initialize cumulative iteration counter
         while   1
             
-            binary_generation;             
-            %transmission;  
+            binary_generation;
             Laurent;
             channel;  
             reception; 
@@ -119,9 +118,7 @@ for snrIter = 1:length(SNRValues)
             if BERAWGN == 1            
                 BERProper(mc, snrIter) = bitErrorRateProper;
             end       
-            %cumulativeErrorN
-            %cumuErrorNExactChan          
-            %mc
+
             if (cumuErrorNExactChan > errorCap && cumulativeErrorN > errorCap) == 1
                 break;
             end
@@ -194,8 +191,7 @@ if BERPlot == 1
     if uneqBER == 1
         semilogy(SNRValues, BERUnequalized, 'Linewidth', lineWidth, 'marker', 'o')        
     end    
-    semilogy(SNRValues, theoBER(SNRValues(2):SNRValues(end)+1), 'Linewidth', lineWidth, 'marker', 'o') 
-    %semilogy(SNRValues, theoBERGMSK(1:length(SNRValues)), 'Linewidth', lineWidth, 'marker', 'o') 
+    semilogy(SNRValues, theoBER(SNRValues(2):SNRValues(end)+1), 'Linewidth', lineWidth, 'marker', 'o')
     if zeroForcing == 0
         legend('BER', 'BER Exact Channel', 'Unequalized BER', 'BER Antipodal Theoretical', 'Interpreter', 'latex')
     else
@@ -209,9 +205,7 @@ if BERPlot == 1
     title(' TS Length: ', num2str(UWLength(uwIter)) , 'Interpreter', 'latex')
 end
 end
-%figure
 if chanEstErr == 1
-   % figure
     for k = 1:length(UWLength)
         uwLegend{k} = ['TS Length : ' num2str(UWLength(k))];
     end
@@ -244,7 +238,6 @@ end
             end
             plot(SNRValues, relatErrVecPhase, 'Linewidth', lineWidth, 'marker', 'o')
             hold on
-                    %plot(SNRValues, relatErrVecPhase, 'Linewidth', lineWidth, 'marker', 'o')
         hold on
     end
 
@@ -255,8 +248,7 @@ end
         grid on
     end
     
-%plot(diag(abs(HEst)/abs(freqH)))
+
 text = ['Total elapsed time: ' num2str(totalTime) ' Total iteration count: ' num2str(totalIterations) ' Total bits sent: ' num2str(totalBits)];
 disp(text)
 a = 1;
-%toc
