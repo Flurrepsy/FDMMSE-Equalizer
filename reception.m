@@ -5,16 +5,12 @@ release(gmskDemodulator);
 
 %Sampling of received signal 
 recSamples = sGMSK(3.5*ovrsmp:end); %3.5 discards first two samples as dummies, fractionally spaced
-%rng(nSeed);
 recSamples = awgn(recSamples, SNR); %Add same noise as modulated signal
 
 recSamples = recSamples(1:(ovrsmp/fracSpace):end);
 recSamples = recSamples(1:end-1); %Discard dummy samples from end
 %Temporary pass of samples through test channel 
-%freqH = fft(ifft(timeH));
 freqH = (1/size(timeH, 1)) * fourierMatrixDataUW * timeH * fourierMatrixDataUW'; 
-%freqHTest = (1/size(timeH, 1)) * fourierMatrixDataUW' * timeH * fourierMatrixDataUW;
-%freqH = diag(freqH) .*eye(size(freqH, 1)) ; %Discard small nondiagonal entries
 if testChannel == 1
     recSamples = timeH * transpose(recSamples);
 end
@@ -45,13 +41,10 @@ for hEstIter = 1:size(chanLS, 1)
     else
         %hTapsEst(hEstIter) = chanLS(hEstIter, ((hEstIter-1)*pathDelay+1):end) * recUWSamples(((hEstIter-1)*pathDelay+1):end); % Tämä toimii delay 2 ei 3 taps, kulma ok pitempi delay
         hTapsEst(hEstIter) = chanLS(hEstIter, 1:length(recUWSamples)) * recUWSamples;
-        %hTapsEst(hEstIter) = chanLS(hEstIter, (pathDelay*(hEstIter-1)+1):end)*recUWSamples(((pathDelay)*(hEstIter-1)+1:end)); %Tämä toimii delay 2 ei 3 taps
-        
-        
-        
+        %hTapsEst(hEstIter) = chanLS(hEstIter, (pathDelay*(hEstIter-1)+1):end)*recUWSamples(((pathDelay)*(hEstIter-1)+1:end)); %Tämä toimii delay 2 ei 3 taps 
     end
 end
-%hTapsEst = downsample(hTapsEst, pathDelay);
+
 hEst = zeros(size(recSamples, 1), size(recSamples, 1));
 if delayChannel == 0
     for i = 1:(size(recSamples, 1))
@@ -73,22 +66,7 @@ HEst = (1/size(hEst, 1)) * fourierMatrixDataUW * hEst * fourierMatrixDataUW';
 
 %MMSE equalizer
 
-%invMtx = HEst * Rss * HEst' + N0 * eye(kN+1);
-%for i = 1:size(invMtx, 1)
-    %invMtx(i, i) = 1/ invMtx(i, i);
-%end
 Rss = real(Rss);
-%J = Rss * HEst' /(HEst * Rss *HEst' + N0 * eye(kN + kUW +1));
-%Rss = eye(size(Rss, 1));
-
-%JTest = zeros((dataLength+UWLength(uwIter))*fracSpace+1, (dataLength+UWLength(uwIter))*fracSpace+1);
-
-%for i = 1:size(Rss, 1)
-    %JTest(i, i) = Rss(i ,i)* conj(HEst(i, i)) * (Rss(i, i) * HEst(i, i) * conj(HEst(i, i)) + N0)^-1;
-%end
-
-
-
 if zeroForcing == 0
     JTest =diag(Rss) .* conj(diag(HEst)) .* (diag(Rss) .* diag(HEst) .* conj(diag(HEst)) + N0 .* diag(eye(size(Rss, 1)))).^-1;
 else
@@ -103,6 +81,7 @@ if exactChan == 1
     end
 end
 
+%Equalization
 SEqual = JTest .* recSamplesFreq; 
 
 if exactChan == 1
